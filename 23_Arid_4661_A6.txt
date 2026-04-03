@@ -1,0 +1,416 @@
+main
+
+import 'package:assignment6/home.dart';
+import 'package:flutter/material.dart';
+
+void main(){
+  runApp(Routing());
+}
+
+class Routing extends StatelessWidget {
+  const Routing({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: My_home(),
+    );
+  }
+}
+
+
+homescreen
+
+import 'dart:async';
+import 'package:assignment6/quizhome.dart';
+import 'package:flutter/material.dart';
+
+class My_home extends StatefulWidget {
+  const My_home({super.key});
+  @override
+  State<My_home> createState() => _My_homeState();
+}
+class _My_homeState extends State<My_home> {
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    Timer(
+        Duration(seconds: 10),
+            ()=>Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context)=>Splash()))
+    );
+  }
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home:  Scaffold(
+        backgroundColor: Colors.black54,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircleAvatar(
+                radius: 110,
+                backgroundColor: Colors.blueGrey,
+                backgroundImage: AssetImage('images/quizz.jpg'),
+              ),
+              SizedBox(height: 25,),
+              Text('Quiz Master',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  fontFamily: 'font1',
+                ),),
+              SizedBox(height: 210,),
+              CircularProgressIndicator(
+                color: Colors.white,
+              ),
+              SizedBox(height: 35,),
+               Text('"Test your knowledge, challenge your limits"',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    fontFamily: 'font2',
+                  ),),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+questioncollection
+
+import 'quizclass.dart';
+
+class QuestionBank {
+  int count=0;
+  List<Quizclass> QuestionCollection=[
+    Quizclass("Pasteurization kills all microorganisms in food.", false),
+    Quizclass("Freezing food stops bacterial growth completely.", false),
+    Quizclass("Proteins are essential for body growth and repair", true),
+    Quizclass("Carbohydrates are the body's main source of energy", true),
+    Quizclass("Boiling water can kill most harmful bacteria.", true),
+    Quizclass("Food spoilage is always visible to the naked eye.", false),
+    Quizclass("Vitamins provide energy to the body.", false),
+    Quizclass("Refrigeration slows down enzyme activity in food.", true),
+    Quizclass("Fats are completely unhealthy and should be avoided.", false),
+    Quizclass("Food additives are always harmful.", false),
+    Quizclass("Dehydration removes moisture to preserve food.", true),
+    Quizclass("Raw meat should be stored separately from cooked food.", true),
+    Quizclass("All bacteria in food are harmful to humans.", false),
+    Quizclass("Vacuum packaging removes air to extend shelf life of food.", true),
+    Quizclass("Food processing always reduces the nutritional value of food.", false),
+    Quizclass("Refrigeration technology helps slow down microbial growth in food.", true),
+    Quizclass("Canning technology uses high heat to kill microorganisms.", true),
+    Quizclass("Microwave ovens cook food by heating it from the outside only.", false),
+    Quizclass("Packaging technology has no role in food safety.", false),
+    Quizclass("Freezing technology improves shelf life by slowing chemical reactions.", true),
+    Quizclass("Food drying technology removes water to prevent spoilage.", true),
+    Quizclass("Smart packaging can indicate food freshness.", true),
+  ];
+
+  String GetQuestion(){
+    return QuestionCollection[count].QuestionStatement!;
+  }
+
+  bool GetAnswer(){
+    return QuestionCollection[count].AnswerStatement!;
+  }
+
+  void NextQuestion(){
+    if(count<QuestionCollection.length){
+      count++;
+    }
+  }
+
+  bool QuizStatus(){
+    if(count>=QuestionCollection.length-1){
+      return true;
+    }
+    else{
+      return false;
+    }
+  }
+
+  void resetQuiz(){
+    count=0;
+  }
+}
+
+
+quizhome
+
+import 'package:assignment6/result.dart';
+import 'questioncollection.dart';
+import 'package:flutter/material.dart';
+
+class Splash extends StatefulWidget {
+  const Splash({super.key});
+
+  @override
+  State<Splash> createState() => _SplashState();
+}
+
+class _SplashState extends State<Splash> {
+  List<Icon> icons_List = [];
+  int marks =0;
+  QuestionBank QA=QuestionBank();
+  int Totalmarks=0;
+  int currentQuestionNumber = 1;
+
+  void QuestionChecking(bool UserselectedAnswer){
+    if(QA.GetAnswer()==UserselectedAnswer){
+      marks=marks+5;
+      icons_List.add(Icon(Icons.check, size: 55,color: Colors.green,),);
+    }
+    else{
+      icons_List.add(Icon(Icons.close, size: 55,color: Colors.red,));
+    }
+  }
+
+  void QuizStatusCheck(bool UserselectedAnswer){
+    if(QA.QuizStatus()==true){
+      QuestionChecking(UserselectedAnswer);
+      Totalmarks=icons_List.length * 5;
+      QA.resetQuiz();
+      Navigator.pushReplacement(
+          context, MaterialPageRoute
+        (builder: (context)=> Result(this.marks,this.Totalmarks)));
+    }
+    else{
+      QuestionChecking(UserselectedAnswer);
+      QA.NextQuestion();
+      setState(() {
+        currentQuestionNumber++;
+      });
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: SafeArea(
+        child: Scaffold(
+          appBar: AppBar(
+            backgroundColor: Colors.grey,
+            title: Center(
+              child: Text("Marks:"+"$marks", style:
+              TextStyle(
+                fontSize: 45,
+                fontWeight: FontWeight.bold,
+              ),),
+            ),
+          ),
+          body: Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Question #$currentQuestionNumber :",
+                    textAlign: TextAlign.start,
+                    style: TextStyle(
+                      fontSize: 40,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue,
+                    ),
+                  ),
+                  SizedBox(height: 30),
+                  Text(QA.GetQuestion(),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 40,
+                      fontWeight: FontWeight.bold,
+                    ),),
+                  SizedBox(height: 70,),
+                  Row(
+                    children: [
+                      ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green
+                          ),
+                          onPressed: (){
+                            setState(() {
+                              QuizStatusCheck(true);
+                            });
+                          },
+                          child: Text("TRUE",style: TextStyle(
+                              fontSize: 40,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white
+                          ),)),
+                      SizedBox(width: 20,),
+                      ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red
+                          ),
+                          onPressed: (){
+                            setState(() {
+                              QuizStatusCheck(false);
+                            });
+                          },
+                          child: Text("FALSE",style: TextStyle(
+                              fontSize: 37,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white
+                          ),)),
+                    ],
+                  ),
+                  SizedBox(height: 15,),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                        children: icons_List
+                    ),
+                  )
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+result
+
+import 'package:assignment6/quizhome.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class Result extends StatefulWidget {
+  var GetMarks;
+  var TotalMarks;
+  Result(this.GetMarks,this.TotalMarks);
+
+  @override
+  State<Result> createState() => _ResultState();
+}
+
+class _ResultState extends State<Result> {
+
+  var percentage;
+  String? SelectedImage;
+  List<String> Images=[
+    'images/sadd.jpg',
+    'images/smile.jpg',
+    'images/happy.png',
+  ];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    percentage=(widget.GetMarks/widget.TotalMarks)*100;
+    if(percentage<=40){
+      SelectedImage=Images[0];
+    }
+    else if(percentage<=80){
+      SelectedImage=Images[1];
+    }
+    else{
+      SelectedImage=Images[2];
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          backgroundColor: Colors.white,
+          body: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Result:',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 50,
+                  color: Colors.blue),
+                ),
+                SizedBox(height: 30,),
+                Text(
+                  'Your percentage is $percentage% .',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 30),
+                ),
+                Text(
+                  'You got '+widget.GetMarks.toString()+' marks out of '+widget.TotalMarks.toString()+'.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 30),
+                ),
+                SizedBox(height: 20,),
+                Image(image: AssetImage(SelectedImage.toString()), height: 200),
+                SizedBox(height: 50,),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.pushReplacement(context,MaterialPageRoute(builder: (context)=>Splash()));
+                      },
+                      style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                      child: Text(
+                        'Try Again',
+                        style: TextStyle(color: Colors.white, fontSize: 20),
+                      ),
+                    ),
+                    SizedBox(width: 15,),
+                    ElevatedButton(
+                      onPressed: () {
+                        setState(() {
+                          SystemNavigator.pop();
+                        });
+                      },
+                      style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                      child: Text(
+                        'Exit',
+                        style: TextStyle(color: Colors.white, fontSize: 20),
+                      ),
+                    ),
+                  ],
+                ),
+
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+quizclass
+
+
+
+class Quizclass {
+
+  String? QuestionStatement;
+  bool? AnswerStatement;
+
+  Quizclass(String QQ, bool BB)
+  {
+    QuestionStatement=QQ;
+    AnswerStatement=BB;
+  }
+}
